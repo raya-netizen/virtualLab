@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BioLab Ercis — Laboratorium Virtual Pewarisan Sifat (SMP Kelas VIII)</title>
+  <style>
+    :root {
+      --bg: #f3faf5;
+      --surface: #ffffff;
+      --primary: #15803d;
+      --primary-light: #dcfce7;
+      --primary-dark: #14532d;
+      --accent: #f59e0b;
+      --accent-light: #fef3c7;
+      --blue: #0284c7;
+      --blue-light: #e0f2fe;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --radius: 16px;
+      --shadow: 0 8px 24px rgba(20, 83, 45, 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.6; }
+
+    /* Header & Navigasi */
+    header {
+      background: linear-gradient(135deg, #166534, #15803d);
+      color: #fff;
+      padding: 16px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+    }
+    .header-inner { max-width: 1150px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon { background: #fef08a; color: #166534; width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; font-weight: bold; }
+    .brand h1 { font-size: 1.25rem; line-height: 1.2; }
+    .brand span { font-size: 0.8rem; opacity: 0.9; }
+
+    nav { display: flex; flex-wrap: wrap; gap: 6px; }
+    .nav-btn {
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.28); }
+    .nav-btn.active { background: #fef08a; color: #14532d; border-color: #fef08a; }
+
+    /* Container & Sections */
+    main { max-width: 1150px; margin: 24px auto; padding: 0 20px 60px; }
+    .section { display: none; animation: fadeIn 0.35s ease; }
+    .section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      border: 1px solid #e2e8f0;
+      margin-bottom: 20px;
+    }
+    h2 { color: var(--primary-dark); font-size: 1.5rem; margin-bottom: 10px; }
+    h3 { color: var(--primary); font-size: 1.15rem; margin-bottom: 8px; }
+
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: transform 0.15s, background 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { background: var(--primary-dark); transform: translateY(-1px); }
+    .btn-secondary { background: var(--blue); }
+    .btn-secondary:hover { background: #0369a1; }
+    .btn-outline { background: #fff; color: var(--primary); border: 2px solid var(--primary); }
+    .btn-outline:hover { background: var(--primary-light); }
+    .btn-warn { background: #dc2626; }
+    .btn-warn:hover { background: #b91c1c; }
+
+    /* Hero */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 24px;
+      align-items: center;
+      background: linear-gradient(135deg, #ffffff, #dcfce7);
+    }
+    @media (max-width: 780px) { .hero { grid-template-columns: 1fr; } }
+    .badge { display: inline-block; background: var(--accent-light); color: #92400e; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 0.8rem; margin-bottom: 10px; }
+
+    /* Grid Cards */
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+    .term-box { background: #f8fafc; border-left: 4px solid var(--primary); padding: 14px; border-radius: 10px; }
+    .term-box strong { color: var(--primary-dark); font-size: 1.05rem; display: block; margin-bottom: 4px; }
+
+    /* Step Guide */
+    .guide-box { background: var(--blue-light); border: 1px solid #bae6fd; padding: 16px; border-radius: 12px; margin-bottom: 18px; }
+    .guide-box ol { margin-left: 20px; margin-top: 6px; }
+
+    /* Allele & Gamete Interactive */
+    .allele-pool { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
+    .allele-chip {
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 1.1rem;
+      cursor: pointer;
+      border: 2px solid var(--primary);
+      background: #fff;
+      color: var(--primary-dark);
+      transition: all 0.15s;
+      user-select: none;
+    }
+    .allele-chip:hover { background: var(--primary-light); transform: scale(1.04); }
+    .allele-chip.selected { background: var(--primary); color: #fff; box-shadow: 0 4px 10px rgba(21,128,61,0.3); }
+
+    /* Punnett Table */
+    table.punnett { border-collapse: collapse; margin: 16px auto; background: #fff; }
+    table.punnett th, table.punnett td {
+      border: 2px solid #94a3b8;
+      padding: 10px;
+      text-align: center;
+      min-width: 95px;
+    }
+    table.punnett th { background: #dcfce7; color: #14532d; font-size: 1rem; }
+    .punnett-select {
+      width: 100%;
+      padding: 6px;
+      border-radius: 8px;
+      border: 2px solid #cbd5e1;
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-align: center;
+      cursor: pointer;
+    }
+    .punnett-select.correct { border-color: #16a34a; background: #dcfce7; color: #14532d; }
+    .punnett-select.wrong { border-color: #dc2626; background: #fee2e2; color: #991b1b; }
+
+    .feedback-banner {
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-top: 12px;
+      font-weight: 600;
+      display: none;
+    }
+    .feedback-banner.info { display: block; background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+    .feedback-banner.success { display: block; background: #dcfce7; color: #14532d; border: 1px solid #86efac; }
+
+    /* Pea Visual Garden */
+    .garden-grid { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 14px; }
+    .pea-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px;
+      width: 130px;
+      text-align: center;
+      animation: popIn 0.3s ease;
+    }
+    @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+    /* Bar Chart */
+    .bar-row { margin-bottom: 12px; }
+    .bar-label { display: flex; justify-content: space-between; font-weight: 600; font-size: 0.92rem; margin-bottom: 4px; }
+    .bar-track { background: #e2e8f0; height: 22px; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--primary); transition: width 0.5s ease; border-radius: 999px; }
+
+    /* Quiz */
+    .quiz-item { border-bottom: 1px solid #e2e8f0; padding-bottom: 18px; margin-bottom: 18px; }
+    .quiz-opt {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 10px 14px;
+      margin: 6px 0;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    .quiz-opt:hover { background: #f1f5f9; }
+    .quiz-opt.chosen-right { background: #dcfce7; border-color: #16a34a; font-weight: 700; }
+    .quiz-opt.chosen-wrong { background: #fee2e2; border-color: #dc2626; }
+    .quiz-exp { font-size: 0.9rem; margin-top: 8px; padding: 10px; border-radius: 8px; background: #f8fafc; display: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon">🌱</div>
+      <div>
+        <h1>BioLab Ercis — Pewarisan Sifat</h1>
+        <span>Laboratorium Virtual IPA SMP Kelas VIII • Hukum Mendel</span>
+      </div>
+    </div>
+    <nav id="mainNav">
+      <button class="nav-btn active" onclick="showSection('beranda', this)">Beranda</button>
+      <button class="nav-btn" onclick="showSection('tujuan', this)">Tujuan Praktikum</button>
+      <button class="nav-btn" onclick="showSection('materi', this)">Materi Singkat</button>
+      <button class="nav-btn" onclick="showSection('monohibrid', this)">Lab Monohibrid</button>
+      <button class="nav-btn" onclick="showSection('dihibrid', this)">Lab Dihibrid</button>
+      <button class="nav-btn" onclick="showSection('hasil', this)">Hasil Pengamatan</button>
+      <button class="nav-btn" onclick="showSection('evaluasi', this)">Evaluasi</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- 1. BERANDA -->
+  <section id="beranda" class="section active">
+    <div class="card hero">
+      <div>
+        <span class="badge">IPA Terpadu • Kelas VIII SMP</span>
+        <h2>Selamat Datang di Laboratorium Virtual Kacang Ercis!</h2>
+        <p style="margin: 12px 0 20px; color: #334155;">
+          Pernahkah kamu bertanya mengapa tinggi tanaman atau bentuk biji bisa diturunkan dari induk ke keturunannya? 
+          Di laboratorium interaktif ini, kamu akan menjadi peneliti muda yang menyilangkan tanaman kacang ercis (<em>Pisum sativum</em>) seperti Gregor Mendel!
+        </p>
+        <div style="display:flex; flex-wrap:wrap; gap:10px;">
+          <button class="btn" onclick="goNav('monohibrid')">Mulai Lab Monohibrid →</button>
+          <button class="btn btn-secondary" onclick="goNav('dihibrid')">Mulai Lab Dihibrid →</button>
+        </div>
+      </div>
+      <div style="text-align:center;">
+        <!-- Ilustrasi SVG Kacang Ercis -->
+        <svg width="260" height="220" viewBox="0 0 260 220" xmlns="http://www.w3.org/2000/svg">
+          <rect x="10" y="10" width="240" height="200" rx="24" fill="#bbf7d0" opacity="0.5"/>
+          <!-- Batang -->
+          <path d="M130 190 Q125 120 135 45" stroke="#15803d" stroke-width="8" fill="none" stroke-linecap="round"/>
+          <!-- Daun -->
+          <ellipse cx="102" cy="135" rx="28" ry="14" transform="rotate(-25 102 135)" fill="#22c55e"/>
+          <ellipse cx="158" cy="110" rx="28" ry="14" transform="rotate(25 158 110)" fill="#16a34a"/>
+          <!-- Bunga Ungu Ercis -->
+          <circle cx="135" cy="42" r="18" fill="#a855f7"/>
+          <circle cx="126" cy="48" r="11" fill="#c084fc"/>
+          <circle cx="144" cy="48" r="11" fill="#c084fc"/>
+          <circle cx="135" cy="45" r="6" fill="#fde047"/>
+          <!-- Polong & Biji -->
+          <path d="M142 150 Q185 140 205 170 Q175 188 142 150 Z" fill="#15803d"/>
+          <circle cx="162" cy="158" r="8" fill="#fde047"/>
+          <circle cx="179" cy="163" r="8" fill="#fde047"/>
+          <circle cx="194" cy="168" r="7" fill="#86efac"/>
+        </svg>
+        <p style="font-size:0.85rem; color:var(--muted);">Tanaman Kacang Ercis (<em>Pisum sativum</em>)</p>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <h3>1. Eksperimen Monohibrid</h3>
+        <p>Amati persilangan <strong>1 sifat beda</strong> (tinggi vs pendek) dan buktikan munculnya rasio fenotipe <strong>3 : 1</strong>.</p>
+      </div>
+      <div class="card">
+        <h3>2. Eksperimen Dihibrid</h3>
+        <p>Susun tabel Punnett 4×4 untuk <strong>2 sifat beda</strong> (bentuk & warna biji) dan temukan rasio <strong>9 : 3 : 3 : 1</strong>.</p>
+      </div>
+      <div class="card">
+        <h3>3. Grafik & Evaluasi</h3>
+        <p>Bandingkan hasil percobaanmu dengan teori Mendel melalui grafik otomatis, lalu uji pemahamanmu di kuis.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. TUJUAN PRAKTIKUM -->
+  <section id="tujuan" class="section">
+    <div class="card">
+      <h2>🎯 Tujuan Praktikum</h2>
+      <p style="margin-bottom:14px;">Setelah menyelesaikan simulasi di laboratorium virtual ini, kamu diharapkan mampu:</p>
+      <div class="grid-2">
+        <div class="term-box">
+          <strong>1. Memahami Istilah Genetika</strong>
+          Menjelaskan arti alel, gamet, genotipe, fenotipe, sifat dominan, dan sifat resesif dengan bahasa sendiri.
+        </div>
+        <div class="term-box">
+          <strong>2. Menyilangkan 1 Sifat Beda (Monohibrid)</strong>
+          Menentukan gamet, mengisi tabel Punnett 2×2, serta menemukan rasio genotipe 1 : 2 : 1 dan fenotipe 3 : 1.
+        </div>
+        <div class="term-box">
+          <strong>3. Menyilangkan 2 Sifat Beda (Dihibrid)</strong>
+          Mengombinasikan gamet pada persilangan dihibrid dalam tabel Punnett 4×4 hingga memperoleh rasio fenotipe 9 : 3 : 3 : 1.
+        </div>
+        <div class="term-box">
+          <strong>4. Menganalisis Hasil Percobaan</strong>
+          Membaca persentase dan diagram hasil persilangan serta menyimpulkan pola pewarisan sifat Hukum Mendel.
+        </div>
+      </div>
+      <div style="margin-top:20px;">
+        <button class="btn" onclick="goNav('materi')">Lanjut ke Materi Singkat →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. MATERI SINGKAT -->
+  <section id="materi" class="section">
+    <div class="card">
+      <h2>📚 Materi Singkat & Kamus Mini Genetika</h2>
+      <p style="margin-bottom:16px;">
+        Gregor Mendel memilih <strong>kacang ercis (<em>Pisum sativum</em>)</strong> karena cepat tumbuh, mudah disilangkan, dan memiliki pasangan sifat yang sangat kontras (misalnya batang tinggi vs pendek, biji bulat vs keriput).
+      </p>
+      <div class="grid-3">
+        <div class="term-box">
+          <strong>Gen & Alel</strong>
+          <b>Gen</b> adalah pembawa sifat dari induk. <b>Alel</b> adalah pasangan variasi gen tersebut (contoh: alel <code>T</code> untuk tinggi, <code>t</code> untuk pendek).
+        </div>
+        <div class="term-box">
+          <strong>Dominan (Huruf Kapital)</strong>
+          Sifat yang kuat dan menutupi sifat pasangannya. Ditulis dengan huruf besar, misalnya <code>T</code> (Tinggi) atau <code>B</code> (Bulat).
+        </div>
+        <div class="term-box">
+          <strong>Resesif (Huruf Kecil)</strong>
+          Sifat yang tertutup oleh sifat dominan dan baru muncul jika berpasangan sesama resesif (<code>tt</code> atau <code>bb</code>).
+        </div>
+        <div class="term-box">
+          <strong>Gamet (Sel Kelamin)</strong>
+          Sel kelamin jantan atau betina yang membawa <b>separuh</b> dari pasangan alel induk (misalnya induk <code>Tt</code> menghasilkan gamet <code>T</code> dan <code>t</code>).
+        </div>
+        <div class="term-box">
+          <strong>Genotipe</strong>
+          Susunan kode gen yang tidak tampak dari luar, ditulis dengan pasangan huruf seperti <code>TT</code>, <code>Tt</code>, atau <code>tt</code>.
+        </div>
+        <div class="term-box">
+          <strong>Fenotipe</strong>
+          Sifat fisik yang tampak dan bisa kita amati langsung, seperti "Batang Tinggi" atau "Biji Bulat Kuning".
+        </div>
+      </div>
+      <div style="margin-top:20px;">
+        <button class="btn" onclick="goNav('monohibrid')">Siap Praktikum Monohibrid! →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. LABORATORIUM MONOHIBRID -->
+  <section id="monohibrid" class="section">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <h2>🌱 Eksperimen 1: Persilangan Monohibrid (Tinggi Tanaman)</h2>
+        <button class="btn btn-warn" onclick="resetMono()">↻ Ulangi Eksperimen</button>
+      </div>
+
+      <div class="guide-box">
+        <strong>📋 Petunjuk Langkah demi Langkah:</strong>
+        <ol>
+          <li><b>Tahap 1 (Induk P1):</b> Klik alel dari Induk Tinggi (<code>TT</code>) dan Induk Pendek (<code>tt</code>) untuk menyilangkannya menjadi keturunan pertama (<b>F1</b>).</li>
+          <li><b>Tahap 2 (Persilangan Sesama F1):</b> Setelah F1 terbentuk (<code>Tt</code>), isi kotak tabel Punnett 2×2 di bawah untuk menyilangkan <code>Tt × Tt</code> menjadi keturunan kedua (<b>F2</b>).</li>
+          <li>Perhatikan umpan balik otomatis jika ada kotak yang keliru, lalu amati kebun F2 yang tumbuh!</li>
+        </ol>
+      </div>
+
+      <!-- Tahap 1 -->
+      <div class="grid-2">
+        <div class="card" style="background:#f8fafc;">
+          <h3>Induk Jantan (P1): Tinggi Homozigot (TT)</h3>
+          <p style="font-size:0.9rem;">Pilih 1 gamet yang disumbangkan:</p>
+          <div class="allele-pool">
+            <button class="allele-chip" id="m-p1-1" onclick="selectMonoP1('male', 'T', this)">Gamet T</button>
+            <button class="allele-chip" id="m-p1-2" onclick="selectMonoP1('male', 'T', this)">Gamet T</button>
+          </div>
+        </div>
+        <div class="card" style="background:#f8fafc;">
+          <h3>Induk Betina (P1): Pendek Homozigot (tt)</h3>
+          <p style="font-size:0.9rem;">Pilih 1 gamet yang disumbangkan:</p>
+          <div class="allele-pool">
+            <button class="allele-chip" id="m-p2-1" onclick="selectMonoP1('female', 't', this)">Gamet t</button>
+            <button class="allele-chip" id="m-p2-2" onclick="selectMonoP1('female', 't', this)">Gamet t</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="monoF1Result" class="feedback-banner"></div>
+
+      <!-- Tahap 2: Punnett F2 -->
+      <div id="monoF2Area" style="display:none; margin-top:20px;">
+        <h3>Tahap 2: Tabel Punnett F2 (Persilangan Sesama F1: Tt × Tt)</h3>
+        <p style="font-size:0.92rem; color:var(--muted);">Pilih kombinasi genotipe yang tepat pada setiap kotak pertemuan gamet jantan dan betina:</p>
+
+        <table class="punnett">
+          <tr>
+            <th>Gamet ♀ \ ♂</th>
+            <th>T (Tinggi)</th>
+            <th>t (Pendek)</th>
+          </tr>
+          <tr>
+            <th>T (Tinggi)</th>
+            <td>
+              <select class="punnett-select" data-ans="TT" onchange="checkMonoCell(this)">
+                <option value="">-- Pilih --</option>
+                <option value="TT">TT</option>
+                <option value="Tt">Tt</option>
+                <option value="tt">tt</option>
+              </select>
+            </td>
+            <td>
+              <select class="punnett-select" data-ans="Tt" onchange="checkMonoCell(this)">
+                <option value="">-- Pilih --</option>
+                <option value="TT">TT</option>
+                <option value="Tt">Tt</option>
+                <option value="tt">tt</option>
+              </select>
+            </td>
+          </tr>
+          <tr>
+            <th>t (Pendek)</th>
+            <td>
+              <select class="punnett-select" data-ans="Tt" onchange="checkMonoCell(this)">
+                <option value="">-- Pilih --</option>
+                <option value="TT">TT</option>
+                <option value="Tt">Tt</option>
+                <option value="tt">tt</option>
+              </select>
+            </td>
+            <td>
+              <select class="punnett-select" data-ans="tt" onchange="checkMonoCell(this)">
+                <option value="">-- Pilih --</option>
+                <option value="TT">TT</option>
+                <option value="Tt">Tt</option>
+                <option value="tt">tt</option>
+              </select>
+            </td>
+          </tr>
+        </table>
+
+        <div id="monoPunnettFeedback" class="feedback-banner"></div>
+
+        <div id="monoFinalSummary" style="display:none; margin-top:18px;">
+          <div class="grid-2">
+            <div class="term-box">
+              <strong>Rasio Genotipe F2</strong>
+              <code>TT : Tt : tt</code> = <b>1 : 2 : 1</b> (25% : 50% : 25%)
+            </div>
+            <div class="term-box">
+              <strong>Rasio Fenotipe F2</strong>
+              <b>Tinggi : Pendek = 3 : 1</b> (75% Tinggi : 25% Pendek)
+            </div>
+          </div>
+          <h3 style="margin-top:16px;">Visualisasi Tanaman Ercis F2:</h3>
+          <div class="garden-grid" id="monoGarden"></div>
+          <div style="margin-top:16px;">
+            <button class="btn btn-secondary" onclick="goNav('dihibrid')">Lanjut ke Eksperimen Dihibrid →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. LABORATORIUM DIHIBRID -->
+  <section id="dihibrid" class="section">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <h2>🌿 Eksperimen 2: Persilangan Dihibrid (Bentuk & Warna Biji)</h2>
+        <button class="btn btn-warn" onclick="resetDi()">↻ Ulangi Eksperimen</button>
+      </div>
+
+      <div class="guide-box">
+        <strong>📋 Petunjuk Langkah demi Langkah:</strong>
+        <ol>
+          <li><b>Sifat yang diamati:</b> Bentuk biji Bulat (<code>B</code>) dominan terhadap keriput (<code>b</code>), dan warna Kuning (<code>K</code>) dominan terhadap hijau (<code>k</code>).</li>
+          <li><b>Tahap 1:</b> Klik gamet dari induk Bulat Kuning (<code>BBKK</code>) dan Keriput Hijau (<code>bbkk</code>) untuk menghasilkan F1 (<code>BbKk</code>).</li>
+          <li><b>Tahap 2:</b> Lengkapilah tabel Punnett 4×4 untuk menyilangkan sesama F1 (<code>BbKk × BbKk</code>). Kamu juga bisa klik tombol <i>"Isi Otomatis Contoh"</i> jika ingin mengecek kombinasi dengan cepat.</li>
+        </ol>
+      </div>
+
+      <div class="grid-2">
+        <div class="card" style="background:#f8fafc;">
+          <h3>Induk 1: Bulat Kuning (BBKK)</h3>
+          <button class="allele-chip" id="d-p1" onclick="selectDiP1('male', this)">Bentuk Gamet BK</button>
+        </div>
+        <div class="card" style="background:#f8fafc;">
+          <h3>Induk 2: Keriput Hijau (bbkk)</h3>
+          <button class="allele-chip" id="d-p2" onclick="selectDiP1('female', this)">Bentuk Gamet bk</button>
+        </div>
+      </div>
+
+      <div id="diF1Result" class="feedback-banner"></div>
+
+      <div id="diF2Area" style="display:none; margin-top:20px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <h3>Tahap 2: Tabel Punnett 4×4 (BbKk × BbKk)</h3>
+          <button class="btn btn-outline" onclick="autoFillDi()">✨ Bantu Isi Semua Kotak</button>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table class="punnett" id="diTable"></table>
+        </div>
+
+        <div id="diPunnettFeedback" class="feedback-banner"></div>
+
+        <div id="diFinalSummary" style="display:none; margin-top:18px;">
+          <div class="term-box">
+            <strong>Rasio Fenotipe F2 Dihibrid (Hukum Mendel II)</strong>
+            Bulat Kuning (<b>9</b>) : Bulat Hijau (<b>3</b>) : Keriput Kuning (<b>3</b>) : Keriput Hijau (<b>1</b>)
+          </div>
+          <div class="garden-grid" id="diVisualGrid"></div>
+          <div style="margin-top:16px;">
+            <button class="btn" onclick="goNav('hasil')">Lihat Grafik Hasil Pengamatan →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. HASIL PENGAMATAN -->
+  <section id="hasil" class="section">
+    <div class="card">
+      <h2>📊 Hasil Pengamatan & Perbandingan Rasio Mendel</h2>
+      <p style="margin-bottom:16px;">Berikut adalah rekapitulasi data percobaan yang telah kamu selesaikan di laboratorium:</p>
+
+      <div class="grid-2">
+        <div class="card" style="background:#f8fafc;">
+          <h3>1. Rekapitulasi Monohibrid (F2: Tt × Tt)</h3>
+          <p id="statusMonoObs" style="font-size:0.9rem; color:var(--muted); margin-bottom:12px;">Status: Belum selesai (Selesaikan Lab Monohibrid untuk memperbarui data).</p>
+          <div class="bar-row">
+            <div class="bar-label"><span>Batang Tinggi (TT & Tt) — 3/4</span><span>75% (3)</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:75%; background:#16a34a;"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label"><span>Batang Pendek (tt) — 1/4</span><span>25% (1)</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:25%; background:#f59e0b;"></div></div>
+          </div>
+        </div>
+
+        <div class="card" style="background:#f8fafc;">
+          <h3>2. Rekapitulasi Dihibrid (F2: BbKk × BbKk)</h3>
+          <p id="statusDiObs" style="font-size:0.9rem; color:var(--muted); margin-bottom:12px;">Status: Belum selesai (Selesaikan Lab Dihibrid untuk memperbarui data).</p>
+          <div class="bar-row">
+            <div class="bar-label"><span>Bulat Kuning (B_K_) — 9/16</span><span>56,25% (9)</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:56.25%; background:#eab308;"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label"><span>Bulat Hijau (B_kk) — 3/16</span><span>18,75% (3)</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:18.75%; background:#22c55e;"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label"><span>Keriput Kuning (bbK_) — 3/16</span><span>18,75% (3)</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:18.75%; background:#f97316;"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label"><span>Keriput Hijau (bbkk) — 1/16</span><span>6,25% (1)</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:6.25%; background:#0284c7;"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. EVALUASI -->
+  <section id="evaluasi" class="section">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <h2>📝 Evaluasi Pemahaman Siswa</h2>
+        <div id="quizScoreBox" style="font-weight:800; color:var(--primary-dark); font-size:1.1rem;">Skor: 0 / 6</div>
+      </div>
+      <p style="margin-bottom:18px; color:var(--muted);">Pilih jawaban yang paling tepat pada setiap soal berikut untuk langsung melihat pembahasan:</p>
+      <div id="quizContainer"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+  // Navigasi
+  function showSection(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+  }
+
+  function goNav(id) {
+    const btns = Array.from(document.querySelectorAll('.nav-btn'));
+    const target = btns.find(b => b.getAttribute('onclick').includes(id));
+    showSection(id, target);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ================= MONOHIBRID =================
+  let monoState = { male: false, female: false, completed: false };
+
+  function selectMonoP1(side, allele, btn) {
+    monoState[side] = true;
+    btn.parentElement.querySelectorAll('.allele-chip').forEach(c => c.classList.remove('selected'));
+    btn.classList.add('selected');
+
+    const res = document.getElementById('monoF1Result');
+    if (monoState.male && monoState.female) {
+      res.className = 'feedback-banner success';
+      res.innerHTML = '🎉 Berhasil! Gamet <b>T</b> bertemu dengan gamet <b>t</b> menghasilkan keturunan pertama (<b>F1</b>) bergenotipe <b>Tt</b> dengan fenotipe <b>100% Batang Tinggi</b> (karena T dominan terhadap t).';
+      document.getElementById('monoF2Area').style.display = 'block';
+    } else {
+      res.className = 'feedback-banner info';
+      res.innerHTML = 'Bagus! Sekarang pilih satu gamet dari induk pasangannya untuk melihat hasil F1.';
+    }
+  }
+
+  function checkMonoCell(sel) {
+    const ans = sel.dataset.ans;
+    const val = sel.value;
+    const fb = document.getElementById('monoPunnettFeedback');
+
+    if (!val) {
+      sel.classList.remove('correct', 'wrong');
+      return;
+    }
+
+    if (val === ans) {
+      sel.classList.remove('wrong');
+      sel.classList.add('correct');
+      fb.className = 'feedback-banner success';
+      fb.innerHTML = '✅ Tepat sekali! Kombinasi alel tersebut sudah sesuai.';
+    } else {
+      sel.classList.remove('correct');
+      sel.classList.add('wrong');
+      fb.className = 'feedback-banner info';
+      fb.innerHTML = `💡 Hampir tepat! Perhatikan huruf di kepala baris dan kolomnya. Huruf kapital selalu ditulis di depan huruf kecil (misalnya T dan t ditulis <b>Tt</b>). Coba pilih lagi!`;
+    }
+
+    const allSelects = Array.from(document.querySelectorAll('#monoF2Area .punnett-select'));
+    if (allSelects.every(s => s.value === s.dataset.ans)) {
+      monoState.completed = true;
+      document.getElementById('monoFinalSummary').style.display = 'block';
+      document.getElementById('statusMonoObs').innerHTML = '✅ <b>Selesai!</b> Kamu berhasil membuktikan rasio fenotipe 3 Tinggi : 1 Pendek.';
+      renderMonoGarden();
+    }
+  }
+
+  function renderMonoGarden() {
+    const plants = [
+      { geno: 'TT', fen: 'Tinggi (Homozigot)', tall: true },
+      { geno: 'Tt', fen: 'Tinggi (Heterozigot)', tall: true },
+      { geno: 'Tt', fen: 'Tinggi (Heterozigot)', tall: true },
+      { geno: 'tt', fen: 'Pendek (Homozigot)', tall: false }
+    ];
+    const g = document.getElementById('monoGarden');
+    g.innerHTML = plants.map(p => `
+      <div class="pea-card">
+        <svg width="70" height="90" viewBox="0 0 70 90">
+          <line x1="35" y1="85" x2="35" y2="${p.tall ? 15 : 52}" stroke="#15803d" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="35" cy="${p.tall ? 15 : 52}" r="8" fill="#a855f7"/>
+          <ellipse cx="23" cy="${p.tall ? 45 : 68}" rx="11" ry="5" fill="#22c55e"/>
+          <ellipse cx="47" cy="${p.tall ? 35 : 64}" rx="11" ry="5" fill="#16a34a"/>
+        </svg>
+        <div style="font-weight:800; color:#14532d;">${p.geno}</div>
+        <div style="font-size:0.78rem; color:#475569;">${p.fen}</div>
+      </div>
+    `).join('');
+  }
+
+  function resetMono() {
+    monoState = { male: false, female: false, completed: false };
+    document.querySelectorAll('#monohibrid .allele-chip').forEach(c => c.classList.remove('selected'));
+    document.getElementById('monoF1Result').className = 'feedback-banner';
+    document.getElementById('monoF2Area').style.display = 'none';
+    document.getElementById('monoFinalSummary').style.display = 'none';
+    document.getElementById('monoPunnettFeedback').className = 'feedback-banner';
+    document.querySelectorAll('#monoF2Area .punnett-select').forEach(s => {
+      s.value = '';
+      s.classList.remove('correct', 'wrong');
+    });
+  }
+
+  // ================= DIHIBRID =================
+  let diState = { male: false, female: false };
+  const gametes = ['BK', 'Bk', 'bK', 'bk'];
+
+  function combineGametes(g1, g2) {
+    const b = [g1[0], g2[0]].sort().join('');
+    const k = [g1[1], g2[1]].sort().join('');
+    return b + k;
+  }
+
+  function buildDiTable() {
+    const tbl = document.getElementById('diTable');
+    let html = '<tr><th>Gamet ♀ \\ ♂</th>' + gametes.map(g => `<th>${g}</th>`).join('') + '</tr>';
+    gametes.forEach(rowG => {
+      html += `<tr><th>${rowG}</th>`;
+      gametes.forEach(colG => {
+        const ans = combineGametes(rowG, colG);
+        html += `<td>
+          <select class="punnett-select di-sel" data-ans="${ans}" onchange="checkDiCell(this)">
+            <option value="">Pilih</option>
+            <option value="BBKK">BBKK</option><option value="BBKk">BBKk</option><option value="BBkk">BBkk</option>
+            <option value="BbKK">BbKK</option><option value="BbKk">BbKk</option><option value="Bbkk">Bbkk</option>
+            <option value="bbKK">bbKK</option><option value="bbKk">bbKk</option><option value="bbkk">bbkk</option>
+          </select>
+        </td>`;
+      });
+      html += '</tr>';
+    });
+    tbl.innerHTML = html;
+  }
+
+  function selectDiP1(side, btn) {
+    diState[side] = true;
+    btn.classList.add('selected');
+    const res = document.getElementById('diF1Result');
+    if (diState.male && diState.female) {
+      res.className = 'feedback-banner success';
+      res.innerHTML = '🎉 Gamet <b>BK</b> + <b>bk</b> menghasilkan keturunan <b>F1: BbKk (100% Biji Bulat Kuning)</b>. Induk F1 ini membentuk 4 macam gamet: <b>BK, Bk, bK, bk</b>.';
+      buildDiTable();
+      document.getElementById('diF2Area').style.display = 'block';
+    } else {
+      res.className = 'feedback-banner info';
+      res.innerHTML = 'Klik tombol gamet pada induk pasangannya untuk membentuk keturunan F1.';
+    }
+  }
+
+  function checkDiCell(sel) {
+    const fb = document.getElementById('diPunnettFeedback');
+    if (!sel.value) { sel.classList.remove('correct', 'wrong'); return; }
+    if (sel.value === sel.dataset.ans) {
+      sel.classList.remove('wrong'); sel.classList.add('correct');
+      fb.className = 'feedback-banner success';
+      fb.innerHTML = '✅ Benar! Gabungan alel B dan K sudah tepat.';
+    } else {
+      sel.classList.remove('correct'); sel.classList.add('wrong');
+      fb.className = 'feedback-banner info';
+      fb.innerHTML = '💡 Belum tepat. Gabungkan huruf B terlebih dahulu (huruf besar di depan), baru diikuti huruf K.';
+    }
+    checkDiComplete();
+  }
+
+  function autoFillDi() {
+    document.querySelectorAll('.di-sel').forEach(s => {
+      s.value = s.dataset.ans;
+      s.classList.remove('wrong');
+      s.classList.add('correct');
+    });
+    const fb = document.getElementById('diPunnettFeedback');
+    fb.className = 'feedback-banner success';
+    fb.innerHTML = '✨ Semua 16 kotak Punnett F2 telah terisi lengkap! Amati pola rasio 9 : 3 : 3 : 1 di bawah.';
+    checkDiComplete();
+  }
+
+  function checkDiComplete() {
+    const all = Array.from(document.querySelectorAll('.di-sel'));
+    if (all.length && all.every(s => s.value === s.dataset.ans)) {
+      document.getElementById('diFinalSummary').style.display = 'block';
+      document.getElementById('statusDiObs').innerHTML = '✅ <b>Selesai!</b> Kamu berhasil membuktikan rasio fenotipe dihibrid 9 : 3 : 3 : 1.';
+      const types = [
+        { name: 'Bulat Kuning', count: 9, color: '#eab308', round: true },
+        { name: 'Bulat Hijau', count: 3, color: '#22c55e', round: true },
+        { name: 'Keriput Kuning', count: 3, color: '#eab308', round: false },
+        { name: 'Keriput Hijau', count: 1, color: '#22c55e', round: false }
+      ];
+      document.getElementById('diVisualGrid').innerHTML = types.map(t => `
+        <div class="pea-card" style="width:165px;">
+          <svg width="64" height="64" viewBox="0 0 64 64">
+            ${t.round
+              ? `<circle cx="32" cy="32" r="22" fill="${t.color}" stroke="#713f12" stroke-width="2"/>`
+              : `<path d="M18 16 Q32 10 46 18 Q54 32 45 47 Q32 54 17 45 Q10 32 18 16 Z" fill="${t.color}" stroke="#713f12" stroke-width="2"/>`
+            }
+          </svg>
+          <div style="font-weight:800; font-size:0.9rem;">${t.name}</div>
+          <div style="font-size:1.1rem; font-weight:800; color:#15803d;">Jumlah: ${t.count}</div>
+        </div>
+      `).join('');
+    }
+  }
+
+  function resetDi() {
+    diState = { male: false, female: false };
+    document.querySelectorAll('#dihibrid .allele-chip').forEach(c => c.classList.remove('selected'));
+    document.getElementById('diF1Result').className = 'feedback-banner';
+    document.getElementById('diF2Area').style.display = 'none';
+    document.getElementById('diFinalSummary').style.display = 'none';
+  }
+
+  // ================= EVALUASI =================
+  const questions = [
+    {
+      q: "1. Sifat yang muncul dan menutupi sifat pasangannya pada keturunan disebut sifat...",
+      opts: ["Resesif", "Dominan", "Intermediet", "Gamet"],
+      ans: 1,
+      exp: "Sifat dominan (ditulis dengan huruf kapital) akan menutupi ekspresi sifat resesif."
+    },
+    {
+      q: "2. Tanaman kacang ercis berbatang tinggi heterozigot memiliki genotipe...",
+      opts: ["TT", "tt", "Tt", "TTtt"],
+      ans: 2,
+      exp: "Heterozigot berarti memiliki pasangan alel yang berbeda, yaitu satu dominan (T) dan satu resesif (t) → Tt."
+    },
+    {
+      q: "3. Jika kacang ercis tinggi (TT) disilangkan dengan pendek (tt), maka seluruh keturunan F1 memiliki fenotipe...",
+      opts: ["100% Pendek", "50% Tinggi, 50% Pendek", "100% Tinggi", "75% Tinggi, 25% Pendek"],
+      ans: 2,
+      exp: "Persilangan TT × tt menghasilkan genotipe 100% Tt. Karena T dominan, semua tanaman F1 berfenotipe Tinggi."
+    },
+    {
+      q: "4. Pada persilangan monohibrid sesama F1 (Tt × Tt), perbandingan fenotipe F2 yang muncul adalah...",
+      opts: ["1 : 2 : 1", "3 : 1", "9 : 3 : 3 : 1", "2 : 2"],
+      ans: 1,
+      exp: "Pada F2 monohibrid muncul 3 tanaman tinggi (1 TT + 2 Tt) dan 1 tanaman pendek (1 tt), sehingga rasio fenotipenya 3 : 1."
+    },
+    {
+      q: "5. Berapa macam gamet yang dibentuk oleh induk bergenotipe BbKk pada persilangan dihibrid?",
+      opts: ["2 macam (BK dan bk)", "3 macam", "4 macam (BK, Bk, bK, bk)", "16 macam"],
+      ans: 2,
+      exp: "Induk BbKk memisahkan alelnya secara bebas menjadi 4 kombinasi gamet: BK, Bk, bK, dan bk."
+    },
+    {
+      q: "6. Pada persilangan dihibrid BbKk × BbKk, biji dengan fenotipe keriput hijau (bbkk) muncul dengan perbandingan...",
+      opts: ["9 dari 16", "3 dari 16", "1 dari 16", "4 dari 16"],
+      ans: 2,
+      exp: "Dalam rasio dihibrid 9 : 3 : 3 : 1, sifat resesif ganda (bbkk = keriput hijau) hanya muncul 1 bagian dari 16 kotak Punnett."
+    }
+  ];
+
+  let score = 0;
+  const answered = new Set();
+
+  function renderQuiz() {
+    const container = document.getElementById('quizContainer');
+    container.innerHTML = questions.map((item, idx) => `
+      <div class="quiz-item">
+        <p style="font-weight:700; margin-bottom:8px;">${item.q}</p>
+        ${item.opts.map((opt, oIdx) => `
+          <button class="quiz-opt" onclick="answerQuiz(${idx}, ${oIdx}, this)">${String.fromCharCode(65+oIdx)}. ${opt}</button>
+        `).join('')}
+        <div class="quiz-exp" id="qexp-${idx}"></div>
+      </div>
+    `).join('');
+  }
+
+  function answerQuiz(qIdx, oIdx, btn) {
+    if (answered.has(qIdx)) return;
+    answered.add(qIdx);
+    const item = questions[qIdx];
+    const expBox = document.getElementById(`qexp-${qIdx}`);
+    const allBtns = btn.parentElement.querySelectorAll('.quiz-opt');
+
+    if (oIdx === item.ans) {
+      btn.classList.add('chosen-right');
+      score++;
+      expBox.innerHTML = `✅ <b>Benar!</b> ${item.exp}`;
+      expBox.style.background = '#dcfce7';
+    } else {
+      btn.classList.add('chosen-wrong');
+      allBtns[item.ans].classList.add('chosen-right');
+      expBox.innerHTML = `❌ <b>Kurang tepat.</b> ${item.exp}`;
+      expBox.style.background = '#fee2e2';
+    }
+    expBox.style.display = 'block';
+    document.getElementById('quizScoreBox').innerText = `Skor: ${score} / ${questions.length}`;
+  }
+
+  renderQuiz();
+</script>
+</body>
+</html>
